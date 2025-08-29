@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabela de Valores — Mercado Ilegal</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-gray-900 text-gray-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-20 backdrop-blur bg-purple-900/95 border-b border-purple-700">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3">
+      <!-- Logo -->
+      <img src="https://media.discordapp.net/attachments/1282463979490246728/1409669191790760028/zona_leste_logo.png?ex=68b22cbd&is=68b0db3d&hm=59d60359024b02252d4d655f15c6b2a1b30445f4ff93e1f1ca422deba461a96c&=&format=webp&quality=lossless" alt="Zona Leste" class="h-12 w-auto rounded">
+      <div class="flex-1">
+        <h1 class="text-2xl font-bold leading-tight text-purple-200">Tabela de Valores — Mercado Ilegal</h1>
+        <p class="text-xs text-purple-300">Valores atualizados • Formato: <span class="text-white">Com Parceria / Sem Parceria</span></p>
+      </div>
+      <button onclick="window.print()" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-purple-800 hover:bg-purple-700 border border-purple-600 text-sm">Imprimir</button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <input id="search" type="text" placeholder="Buscar item ou categoria..." class="w-full mb-6 px-4 py-2 rounded-xl bg-gray-800 border border-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500">
+
+    <div id="tabelas" class="space-y-10"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-4 py-6 border-t border-purple-700 text-xs text-purple-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <p>Última atualização: <span id="updated" class="text-white"></span></p>
+    <div class="flex items-center gap-2">
+      <button onclick="navigator.clipboard.writeText(window.location.href)" class="px-3 py-2 rounded-xl bg-purple-800 border border-purple-600 hover:bg-purple-700">Copiar link</button>
+    </div>
+  </footer>
+
+  <script>
+    const DATA = [
+      { cat: "Armas de Fogo", item: "G36", com: 920000, sem: 1000000 },
+      { cat: "Armas de Fogo", item: "M4", com: 550000, sem: 600000 },
+      { cat: "Armas de Fogo", item: "SCARH", com: 450000, sem: 500000 },
+      { cat: "Armas de Fogo", item: "AK MK2", com: 350000, sem: 400000 },
+      { cat: "Armas de Fogo", item: "MTAR-21", com: 210000, sem: 250000 },
+      { cat: "Armas de Fogo", item: "MP9", com: 180000, sem: 220000 },
+      { cat: "Armas de Fogo", item: "TEC-9", com: 170000, sem: 220000 },
+      { cat: "Armas de Fogo", item: "PDW", com: 150000, sem: 200000 },
+      { cat: "Armas de Fogo", item: "GLOCK", com: 120000, sem: 100000 },
+      { cat: "Armas de Fogo", item: "FIVE", com: 90000, sem: 100000 },
+
+
+      { cat: "Armas Brancas", item: "Bastão Beisebol", com: 125000, sem: 150000 },
+      { cat: "Armas Brancas", item: "Machado", com: 125000, sem: 150000 },
+      { cat: "Armas Brancas", item: "Faca", com: 125000, sem: 150000 },
+      { cat: "Armas Brancas", item: "Canivete", com: 125000, sem: 150000 },
+      { cat: "Armas Brancas", item: "Soco inglês", com: 125000, sem: 150000 },
+      
+      { cat: "Munições", item: "G36 (munição)", com: 3000, sem: 3600 },
+      { cat: "Munições", item: "M4 (munição)", com: 1500, sem: 1600 },
+      { cat: "Munições", item: "SCARH (munição)", com: 1200, sem: 1440 },
+      { cat: "Munições", item: "AK MK2 (munição)", com: 1150, sem: 1260 },
+      { cat: "Munições", item: "MTAR-21 (munição)", com: 1050, sem: 1260 },
+      { cat: "Munições", item: "MP9 (munição)", com: 900, sem: 1080 },
+      { cat: "Munições", item: "TEC-9 (munição)", com: 750, sem: 900 },
+      { cat: "Munições", item: "PDW (munição)", com: 750, sem: 900 },
+      { cat: "Munições", item: "GLOCK (munição)", com: 600, sem: 720 },
+      { cat: "Munições", item: "FIVE (munição)", com: 450, sem: 540 },
+
+    { cat: "Equipamentos e Itens", item: "C4", com: 50000, sem: 60000 },
+      { cat: "Equipamentos e Itens", item: "Capuz", com: 50000, sem: 60000 },
+      { cat: "Equipamentos e Itens", item: "Algema", com: 50000, sem: 60000 },
+      { cat: "Equipamentos e Itens", item: "Lockpick", com: 50000, sem: 60000 },
+      { cat: "Equipamentos e Itens", item: "Mochila", com: 50000, sem: 60000 },
+      { cat: "Equipamentos e Itens", item: "Colete", com: 62000, sem: 74400 },
+
+      { cat: "Recursos e Serviços", item: "Maconha", com: 5000, sem: 6000 },
+      { cat: "Recursos e Serviços", item: "Cocaina", com: 5000, sem: 6000 },
+      { cat: "Recursos e Serviços", item: "Lavagem", comPercent: 20, semPercent: 30 },
+      { cat: "Recursos e Serviços", item: "Desmanche", comPercent: 40, semPercent: 30 },
+    ];
+
+    function formatMoney(n) {
+      return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+    }
+
+    function renderTables(filter = "") {
+      const container = document.getElementById("tabelas");
+      container.innerHTML = "";
+      const categorias = [...new Set(DATA.map(r => r.cat))];
+      categorias.forEach(cat => {
+        const items = DATA.filter(r => r.cat === cat && (r.item.toLowerCase().includes(filter) || cat.toLowerCase().includes(filter)));
+        if (items.length === 0) return;
+        const section = document.createElement("section");
+        section.innerHTML = `
+          <h2 class='text-lg font-bold mb-3 flex items-center gap-2 text-purple-300'>
+            <span class='inline-block h-2 w-2 rounded-full bg-purple-500'></span> ${cat}
+          </h2>
+          <div class='overflow-x-auto rounded-2xl border border-purple-700 bg-gray-800'>
+            <table class='min-w-full text-sm'>
+              <thead class='uppercase text-purple-400 text-xs'>
+                <tr class='border-b border-purple-700'>
+                  <th class='text-left px-4 py-3'>Item</th>
+                  <th class='text-right px-4 py-3'>Com Parceria</th>
+                  <th class='text-right px-4 py-3'>Sem Parceria</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map((row,i)=>{
+                  const zebra = i % 2 === 0 ? "bg-gray-800" : "bg-gray-900";
+                  const com = row.comPercent ? row.comPercent+"%" : formatMoney(row.com);
+                  const sem = row.semPercent ? row.semPercent+"%" : formatMoney(row.sem);
+                  return `<tr class='${zebra} border-t border-purple-700'>
+                    <td class='px-4 py-3 font-medium'>${row.item}</td>
+                    <td class='px-4 py-3 text-right text-purple-200'>${com}</td>
+                    <td class='px-4 py-3 text-right text-purple-200'>${sem}</td>
+                  </tr>`;}).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        container.appendChild(section);
+      });
+    }
+
+    document.getElementById("search").addEventListener("input", e => {
+      renderTables(e.target.value.trim().toLowerCase());
+    });
+
+    document.getElementById("updated").innerText = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    renderTables();
+  </script>
+
+  <style>
+    @media print {
+      header, footer, input, button { display: none !important; }
+      table { font-size: 12px; }
+      th, td { padding: 6px 8px !important; }
+      body { background: white !important; color: black !important; }
+    }
+  </style>
+</body>
+</html>
